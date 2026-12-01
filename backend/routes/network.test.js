@@ -67,6 +67,29 @@ test("lists registered MQTT node telemetry", async () => {
     }]);
 });
 
+test("marks nodes without a received heartbeat as waiting", async () => {
+    query.mockResolvedValue({
+        rows: [{
+            name: "N-POBLACION",
+            status: "up",
+            latency_ms: null,
+            packet_loss_pct: 0,
+            last_heartbeat_at: null,
+            last_heartbeat: null,
+            barangay_name: "Poblacion",
+            feeder_name: "Feeder A"
+        }]
+    });
+
+    const response = await request(app).get("/api/network/nodes");
+
+    expect(response.status).toBe(200);
+    expect(response.body.nodes[0]).toMatchObject({
+        status: "waiting",
+        last_heartbeat_at: null
+    });
+});
+
 test("lists the persisted simulated state for each feeder", async () => {
     query.mockResolvedValue({
         rows: [

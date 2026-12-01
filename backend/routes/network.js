@@ -26,15 +26,18 @@ router.get("/nodes", requireAuth, async (_req, res, next) => {
         );
         return res.json({
             ok: true,
-            nodes: result.rows.map((node) => ({
-                name: node.name,
-                status: node.status,
-                latency_ms: node.latency_ms === null ? null : Number(node.latency_ms),
-                packet_loss_pct: node.packet_loss_pct === null ? null : Number(node.packet_loss_pct),
-                last_heartbeat_at: node.last_heartbeat_at || node.last_heartbeat,
-                barangay: node.barangay_name,
-                feeder: node.feeder_name
-            }))
+            nodes: result.rows.map((node) => {
+                const lastHeartbeatAt = node.last_heartbeat_at || node.last_heartbeat;
+                return {
+                    name: node.name,
+                    status: lastHeartbeatAt ? node.status : "waiting",
+                    latency_ms: node.latency_ms === null ? null : Number(node.latency_ms),
+                    packet_loss_pct: node.packet_loss_pct === null ? null : Number(node.packet_loss_pct),
+                    last_heartbeat_at: lastHeartbeatAt,
+                    barangay: node.barangay_name,
+                    feeder: node.feeder_name
+                };
+            })
         });
     } catch (error) {
         return next(error);

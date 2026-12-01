@@ -2150,8 +2150,17 @@ function renderNetwork() {
             ? mqttNodes.map((node) => {
                 const latency = node.latency_ms === null ? "—" : `${node.latency_ms} ms`;
                 const loss = node.packet_loss_pct === null ? "—" : `${node.packet_loss_pct}%`;
-                return `<li><strong>${esc(node.name)}</strong>: ${esc(node.status.toUpperCase())}<br>` +
-                    `<small>${esc(latency)} latency · ${esc(loss)} loss</small></li>`;
+                const timestamp = node.last_heartbeat_at ? new Date(node.last_heartbeat_at) : null;
+                const lastHeartbeat = !timestamp
+                    ? "No heartbeat received"
+                    : Number.isNaN(timestamp.getTime())
+                        ? "Heartbeat time unavailable"
+                        : `Last heartbeat ${timestamp.toLocaleTimeString()}`;
+                const status = node.status === "waiting"
+                    ? "WAITING FOR HEARTBEAT"
+                    : node.status === "down" ? "STALE / OFFLINE" : "ONLINE";
+                return `<li><strong>${esc(node.name)}</strong>: ${esc(status)}<br>` +
+                    `<small>${esc(lastHeartbeat)} · ${esc(latency)} latency · ${esc(loss)} loss</small></li>`;
             }).join("")
             : "<li>Waiting for MQTT telemetry...</li>";
     }
