@@ -31,7 +31,7 @@ const Auth = (() => {
     };
 
     const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
-    const OFFLINE = "Cannot reach the login server. Start it with npm run dev, then open http://localhost:3002/Login.html (not Live Server or a local file).";
+    const OFFLINE = "Cannot reach the server. Check your internet connection, use the deployed HTTPS website, or start the local server with npm run dev.";
 
     const api = async (url, body, token, method) => {
         const headers = {};

@@ -317,7 +317,7 @@
 
             <section class="admin-network-monitor spot" aria-labelledby="network-monitor-title">
                 <h2 id="network-monitor-title">Network Monitor (Simulated)</h2>
-                <p class="network-intro">Feeder fault controls are simulated and shared with resident outage views. The MQTT adapter is prepared but disabled until configured with registered sensor nodes; no physical sensors are connected.</p>
+                <p class="network-intro">Feeder fault controls are simulated and shared with resident outage views. MQTT node telemetry is software-generated for this local demo; no physical sensors are connected.</p>
                 <div class="network-layout">
                     <section class="network-board spot">
                         <div class="substation">SUBSTATION · ONLINE</div>
@@ -369,9 +369,15 @@
                             <h3>Protocols in use</h3>
                             <div class="protocols">
                                 <button type="button" class="proto" data-info="HTTPS carries reports and admin actions securely to the server.">HTTPS</button>
-                                <button type="button" class="proto" data-info="WebSocket pushes live outage updates to every open map.">WebSocket</button>
-                                <button type="button" class="proto" data-info="MQTT heartbeats can be enabled in local configuration. No hardware connection is active by default.">MQTT adapter (disabled by default)</button>
+                                <button type="button" class="proto" data-info="REST/HTTPS refreshes outages and network status periodically.">REST polling</button>
+                                <button type="button" class="proto" data-info="The MQTT adapter receives software-simulated node heartbeats through Mosquitto. No physical sensors are connected.">MQTT telemetry</button>
                             </div>
+                        </section>
+                        <section class="spot">
+                            <h3>MQTT node telemetry</h3>
+                            <ul id="mqtt-node-list" class="log">
+                                <li>Waiting for MQTT telemetry...</li>
+                            </ul>
                         </section>
                     </aside>
                 </div>

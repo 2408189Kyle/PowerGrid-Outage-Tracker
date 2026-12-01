@@ -23,6 +23,21 @@ if (missingIds.length) {
     throw new Error("Outdated index.html, missing ids: " + missingIds.join(", "));
 }
 
+async function loadMqttNodes(showError = false) {
+    try {
+        const response = await Auth.request("/api/network/nodes");
+        if (response.status < 200 || response.status >= 300 ||
+            !response.data.ok || !Array.isArray(response.data.nodes)) {
+            throw new Error(response.data.error || "Could not load MQTT node telemetry.");
+        }
+        mqttNodes.splice(0, mqttNodes.length, ...response.data.nodes);
+        if (isStaff) renderNetwork();
+    } catch (error) {
+        if (showError) toast(error.message || "Could not load MQTT node telemetry.", "danger");
+        else console.error("Could not refresh MQTT node telemetry:", error.message);
+    }
+}
+
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 // Who is logged in (Auth.js sends everyone else to Login.html)
@@ -99,6 +114,7 @@ const BARANGAYS = {
 const feederRecords = [];
 
 const feeders = [0, 1, 2].map(() => ({ id: null, online: true, latency: 18, loss: 0 }));
+const mqttNodes = [];
 const outages = [];
 const reportPhotoUrls = new Map();
 let photoLoadWarningShown = false;
@@ -2127,6 +2143,18 @@ function renderNetwork() {
     const substation = $(".substation");
     substation.textContent = online === feeders.length ? "SUBSTATION · ONLINE" : `SUBSTATION · ${online}/${feeders.length} FEEDERS UP`;
     substation.classList.toggle("warn", online < feeders.length);
+
+    const nodeList = $("#mqtt-node-list");
+    if (nodeList) {
+        nodeList.innerHTML = mqttNodes.length
+            ? mqttNodes.map((node) => {
+                const latency = node.latency_ms === null ? "—" : `${node.latency_ms} ms`;
+                const loss = node.packet_loss_pct === null ? "—" : `${node.packet_loss_pct}%`;
+                return `<li><strong>${esc(node.name)}</strong>: ${esc(node.status.toUpperCase())}<br>` +
+                    `<small>${esc(latency)} latency · ${esc(loss)} loss</small></li>`;
+            }).join("")
+            : "<li>Waiting for MQTT telemetry...</li>";
+    }
 }
 
 async function toggleFeeder(i) {
@@ -2191,15 +2219,6 @@ if (isStaff) {
     });
 
     $$(".proto").forEach((chip) => chip.addEventListener("click", () => toast(chip.dataset.info, "info")));
-
-    setInterval(() => {
-        feeders.forEach((f) => {
-            if (!f.online) return;
-            f.latency = 12 + Math.floor(Math.random() * 30);
-            f.loss = Math.random() < 0.12 ? 1 : 0;
-        });
-        renderNetwork();
-    }, 2000);
 }
 
 /* ---------- render everything ---------- */
@@ -2364,7 +2383,7 @@ if (isStaff) {
     renderUserAdmin();
 }
 initMap();
-if (isStaff) log("Browser network simulation ready; MQTT sensor adapter is disabled by default");
+if (isStaff) log("Browser network simulation ready; MQTT telemetry uses software-generated local node data");
 renderAll();
 renderFeedback();
 markDefaultBarangay();
@@ -2379,6 +2398,7 @@ updateConnectivity();
 loadIncidents();
 loadBarangays();
 loadNetworkFeeders();
+loadMqttNodes();
 loadAnnouncements();
 loadFeedback();
 if (isStaff) loadUsers();
@@ -2392,6 +2412,9 @@ setInterval(() => {
 setInterval(() => {
     if (document.visibilityState === "visible") loadNetworkFeeders(false);
 }, 10000);
+setInterval(() => {
+    if (document.visibilityState === "visible") loadMqttNodes(false);
+}, 5000);
 
 setTimeout(() => {
     $$(".risk").forEach((card) => {

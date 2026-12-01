@@ -40,6 +40,33 @@ beforeEach(() => {
     jest.clearAllMocks();
 });
 
+test("lists registered MQTT node telemetry", async () => {
+    query.mockResolvedValue({
+        rows: [{
+            name: "N-POBLACION",
+            status: "up",
+            latency_ms: 18,
+            packet_loss_pct: 0,
+            last_heartbeat_at: "2026-12-02T05:00:00.000Z",
+            barangay_name: "Poblacion",
+            feeder_name: "Feeder A"
+        }]
+    });
+
+    const response = await request(app).get("/api/network/nodes");
+
+    expect(response.status).toBe(200);
+    expect(response.body.nodes).toEqual([{
+        name: "N-POBLACION",
+        status: "up",
+        latency_ms: 18,
+        packet_loss_pct: 0,
+        last_heartbeat_at: "2026-12-02T05:00:00.000Z",
+        barangay: "Poblacion",
+        feeder: "Feeder A"
+    }]);
+});
+
 test("lists the persisted simulated state for each feeder", async () => {
     query.mockResolvedValue({
         rows: [

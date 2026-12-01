@@ -8,6 +8,39 @@ const requireAdmin = require("../middleware/admin");
 
 const router = express.Router();
 
+router.get("/nodes", requireAuth, async (_req, res, next) => {
+    try {
+        const result = await query(
+            `SELECT n.name, n.status, n.latency_ms, n.packet_loss_pct,
+                    n.last_heartbeat_at,
+                    b.name AS barangay_name, f.name AS feeder_name,
+                    (SELECT received_at
+                       FROM heartbeats h
+                      WHERE h.node_id = n.id
+                      ORDER BY h.received_at DESC
+                      LIMIT 1) AS last_heartbeat
+             FROM nodes n
+             LEFT JOIN barangays b ON b.id = n.barangay_id
+             LEFT JOIN feeders f ON f.id = n.feeder_id
+             ORDER BY n.name`
+        );
+        return res.json({
+            ok: true,
+            nodes: result.rows.map((node) => ({
+                name: node.name,
+                status: node.status,
+                latency_ms: node.latency_ms === null ? null : Number(node.latency_ms),
+                packet_loss_pct: node.packet_loss_pct === null ? null : Number(node.packet_loss_pct),
+                last_heartbeat_at: node.last_heartbeat_at || node.last_heartbeat,
+                barangay: node.barangay_name,
+                feeder: node.feeder_name
+            }))
+        });
+    } catch (error) {
+        return next(error);
+    }
+});
+
 router.get("/feeders", requireAuth, async (_req, res, next) => {
     try {
         const result = await query(
