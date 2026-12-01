@@ -29,11 +29,15 @@ docker compose up -d
 npm run dev
 ```
 
-Open:
+On the computer running the server, open:
 
-- Resident login: `http://localhost:3002/Login.html`
-- Staff login: `http://localhost:3002/StaffLogin.html`
-- Lite: `http://localhost:3002/lite.html`
+```text
+http://localhost:3002/Login.html
+http://localhost:3002/StaffLogin.html
+http://localhost:3002/lite.html
+```
+
+These are local development addresses, not public website links. On a phone using the same Wi-Fi, replace `localhost` with the computer's LAN IP address. To open the site from GitHub on any device, the app must first be deployed to a public HTTPS host; GitHub stores this project's code but does not run its Express backend or database. No public website URL is configured yet.
 
 Demo staff account: `staff@powergrid.ph` / `PowerGrid123`.
 
