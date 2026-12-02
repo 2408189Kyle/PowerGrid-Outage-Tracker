@@ -25,7 +25,7 @@ const frontendPath = path.resolve(__dirname, "..", "frontend");
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "10kb" }));
 
-app.get("/health", async (_req, res) => {
+app.get(["/health", "/api/health"], async (_req, res) => {
     try {
         await query("SELECT 1");
         return res.json({ ok: true, database: "up" });

@@ -74,7 +74,7 @@ This publishes simulated node heartbeats; no physical sensors are connected.
 
 ## Deploy on Vercel
 
-The root `index.js` exports the Express application for Vercel, while `npm run build` copies the frontend into `public/` for Vercel to serve as static assets. Connect this GitHub repository to a Vercel project and deploy the `main` branch. The deployed site uses a public Vercel HTTPS URL instead of `localhost`.
+The root `index.js` exports the Express application for Vercel, `api/[...path].js` routes API requests to Express, and `npm run build` copies the frontend into `public/` for Vercel to serve as static assets. Connect this GitHub repository to a Vercel project and deploy the `main` branch. The deployed site uses a public Vercel HTTPS URL instead of `localhost`.
 
 Before deploying, configure these values in the Vercel project's **Settings → Environment Variables**. Do not commit production secrets or use the local `.env` values:
 
