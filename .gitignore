@@ -5,3 +5,5 @@ storage/
 coverage/
 /public/
 .vercel/
+.vercel
+.env*
