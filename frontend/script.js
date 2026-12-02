@@ -2253,15 +2253,25 @@ if ("serviceWorker" in navigator) {
 let connectivityCheckId = 0;
 let serverReachable = false;
 
-function showConnectivity(available) {
+function showConnectivity(available, reason = "service") {
     const banner = $("#offline-banner");
     serverReachable = available;
     if (banner) {
         banner.hidden = available;
-        $("#offline-banner-title").textContent = navigator.onLine ? "Service unavailable" : "Offline mode";
-        $("#offline-banner-detail").textContent = navigator.onLine
-            ? "The PowerGrid service cannot be reached. Saved information may be out of date."
-            : "You are offline. Saved information may be out of date.";
+        if (!available) {
+            const title = $("#offline-banner-title");
+            const detail = $("#offline-banner-detail");
+            if (reason === "offline") {
+                title.textContent = "Offline mode";
+                detail.textContent = "You are offline. Saved information may be out of date.";
+            } else if (reason === "connection") {
+                title.textContent = "Connection unavailable";
+                detail.textContent = "Could not connect to PowerGrid. Check your connection and try again.";
+            } else {
+                title.textContent = "Service unavailable";
+                detail.textContent = "PowerGrid is temporarily unavailable. Saved information may be out of date.";
+            }
+        }
     }
     if (available) {
         syncPendingFeedback();
@@ -2276,23 +2286,25 @@ function showConnectivity(available) {
 async function updateConnectivity() {
     const checkId = ++connectivityCheckId;
     if (!navigator.onLine) {
-        showConnectivity(false);
+        showConnectivity(false, "offline");
         return;
     }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4000);
     let available = false;
+    let reason = "connection";
     try {
         const response = await fetch("./health", { cache: "no-store", signal: controller.signal });
         available = response.ok;
+        if (!available) reason = "service";
     } catch {
-        available = false;
+        reason = navigator.onLine ? "connection" : "offline";
     } finally {
         clearTimeout(timeout);
     }
 
-    if (checkId === connectivityCheckId) showConnectivity(available);
+    if (checkId === connectivityCheckId) showConnectivity(available, reason);
 }
 
 async function syncPendingFeedback() {
