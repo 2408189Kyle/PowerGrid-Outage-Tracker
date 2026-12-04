@@ -1,4 +1,4 @@
-const CACHE_NAME = "powergrid-v11";
+const CACHE_NAME = "powergrid-v12";
 const APP_SHELL = [
   "./",
   "./index.html",

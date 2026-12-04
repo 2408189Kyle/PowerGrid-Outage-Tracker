@@ -18,6 +18,7 @@ const $ = (selector) => document.querySelector(selector);
 let liteDb;
 let refreshInProgress = false;
 let syncInProgress = false;
+let reportSubmissionInProgress = false;
 
 function openLiteDb() {
     if (!("indexedDB" in window)) {
@@ -230,7 +231,7 @@ async function refreshOutages() {
     $("#outage-message").textContent = "Requesting the latest outage data…";
     try {
         const response = await Auth.request("/api/incidents");
-        if (response.status === 0) throw new Error("Could not reach PowerGrid. Your saved snapshot was kept.");
+        if (response.status === 0) throw new Error("Could not reach BatangasGrid. Your saved snapshot was kept.");
         if (response.status < 200 || response.status >= 300 || !response.data.ok
             || !Array.isArray(response.data.incidents)) {
             throw new Error(response.data.error || `Could not refresh outage data (HTTP ${response.status}).`);
@@ -243,11 +244,11 @@ async function refreshOutages() {
         await withStore(SNAPSHOT_STORE, "readwrite", (store) => store.put(snapshot));
         renderIncidents(snapshot.incidents, snapshot.updatedAt);
         $("#outage-message").textContent = "Outage data saved on this device.";
-        setConnectionStatus("PowerGrid reachable", "Refresh and sync manually", true);
+        setConnectionStatus("BatangasGrid reachable", "Refresh and sync manually", true);
     } catch (error) {
         $("#outage-message").textContent = error.message;
         setConnectionStatus(
-            "PowerGrid unavailable",
+            "BatangasGrid unavailable",
             navigator.onLine ? "Refresh again when ready" : "No network connection",
             false
         );
@@ -259,9 +260,10 @@ async function refreshOutages() {
 
 async function saveReport(event) {
     event.preventDefault();
+    if (reportSubmissionInProgress) return;
     const owner = currentOwner();
     if (!owner) {
-        $("#form-message").textContent = "Sign in while connected first. Keep your session on this device to report offline.";
+        $("#form-message").textContent = "Sign in as a resident on this same address before submitting. Login is separate for each hostname and port.";
         return;
     }
 
@@ -295,13 +297,29 @@ async function saveReport(event) {
         createdAt: new Date().toISOString(),
         lastError: ""
     };
+    const submitButton = form.querySelector('button[type="submit"]');
+    reportSubmissionInProgress = true;
+    submitButton.disabled = true;
     try {
         await withStore(REPORT_STORE, "readwrite", (store) => store.put(record));
         form.reset();
-        $("#form-message").textContent = "Report saved on this device. It will only be sent when you tap Sync.";
-        await renderQueue();
+        if (!navigator.onLine) {
+            $("#form-message").textContent = "Report saved on this device. It will sync automatically when Lite reconnects; use Queue to retry manually.";
+            await renderQueue();
+            return;
+        }
+
+        $("#form-message").textContent = "Sending your report…";
+        await syncReports();
+        const pending = await withStore(REPORT_STORE, "readonly", (store) => store.get(record.id));
+        $("#form-message").textContent = pending
+            ? `Report saved on this device, but not yet received by staff.${pending.lastError ? ` ${pending.lastError}` : ""} Open Queue to retry.`
+            : "Report submitted successfully. Staff can now review it.";
     } catch (error) {
-        $("#form-message").textContent = `Could not save this report locally: ${error.message}`;
+        $("#form-message").textContent = `Could not save or send this report: ${error.message}`;
+    } finally {
+        reportSubmissionInProgress = false;
+        submitButton.disabled = false;
     }
 }
 
@@ -336,7 +354,7 @@ async function syncReports() {
                 body: record.body
             });
             if (response.status === 0) {
-                $("#queue-message").textContent = "PowerGrid could not be reached. Remaining reports are still saved.";
+                $("#queue-message").textContent = "BatangasGrid could not be reached. Remaining reports are still saved.";
                 break;
             }
             if (response.status < 200 || response.status >= 300 || !response.data.ok) {
@@ -357,7 +375,8 @@ async function syncReports() {
         }
         if (synced > 0) {
             $("#queue-message").textContent = `${synced} report${synced === 1 ? "" : "s"} synced.`;
-            setConnectionStatus("PowerGrid reachable", "Sync is always manual", true);
+            $("#form-message").textContent = `${synced} queued report${synced === 1 ? "" : "s"} synced. Staff can now review them.`;
+            setConnectionStatus("BatangasGrid reachable", "Report sync complete", true);
         }
         await renderQueue();
     } catch (error) {
@@ -365,6 +384,19 @@ async function syncReports() {
     } finally {
         syncInProgress = false;
         button.disabled = false;
+    }
+}
+
+async function syncQueuedReportsWhenOnline() {
+    updateNetworkIndicator();
+    const owner = currentOwner();
+    if (!navigator.onLine || !owner) return;
+
+    try {
+        const records = await withStore(REPORT_STORE, "readonly", (store) => store.getAll());
+        if (records.some((record) => record.owner === owner)) await syncReports();
+    } catch (error) {
+        $("#queue-message").textContent = `Could not check queued reports: ${error.message}`;
     }
 }
 
@@ -405,7 +437,7 @@ $("#queue-list").addEventListener("click", async (event) => {
         $("#queue-message").textContent = `Could not remove the report: ${error.message}`;
     }
 });
-window.addEventListener("online", updateNetworkIndicator);
+window.addEventListener("online", syncQueuedReportsWhenOnline);
 window.addEventListener("offline", updateNetworkIndicator);
 
 updateAccount();
@@ -416,6 +448,7 @@ loadSavedIncidents().catch((error) => {
 renderQueue().catch((error) => {
     $("#queue-message").textContent = `Could not read the report queue: ${error.message}`;
 });
+if (navigator.onLine) syncQueuedReportsWhenOnline();
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

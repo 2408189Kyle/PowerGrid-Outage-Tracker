@@ -17,9 +17,9 @@ The Node.js and Express backend is the application's service layer and source of
 
 PostgreSQL with PostGIS stores the application's accounts, outage and location data, and related records. JWT authentication identifies signed-in users, while server-side role checks restrict staff-only operations. The `/health` endpoint checks that the backend can reach the database.
 
-**A Wi-Fi connection alone is not enough to log in.** The browser must also be able to reach the PowerGrid backend and its database. For local development, start Docker Desktop, run `docker compose up -d` for the database and supporting services, then run `npm run dev` and keep it running. Open the site at `http://localhost:3002`. A hosted site also needs a deployed backend and database; hosting only the frontend files will not provide login or live data.
+**A Wi-Fi connection alone is not enough to log in.** The browser must also be able to reach the PowerGrid backend and its database. For local use, start the Docker app and open `http://localhost:3003/Login.html`. The link works only on the computer running the app; a public website requires separately hosted backend, database, and photo storage.
 
-The Lite interface supports saved outage snapshots and locally queued reports when offline. Signing in and syncing queued reports still require the backend to be reachable.
+The Lite interface supports saved outage snapshots and locally queued reports when offline. After signing in, a report submitted while online is sent to the backend immediately. Reports saved offline sync automatically when Lite is open and the connection returns; the Queue page also has a manual retry button.
 
 ## Technologies and Project Credits
 
@@ -35,20 +35,13 @@ The main and Lite pages are in `frontend/`. Express APIs and MQTT handling are i
 
 ## Website Link and Access Requirements
 
-- **Public website:** [https://power-grid-outage-tracker.vercel.app](https://power-grid-outage-tracker.vercel.app)
-- **Resident login:** [https://power-grid-outage-tracker.vercel.app/Login.html](https://power-grid-outage-tracker.vercel.app/Login.html)
-- **Staff login:** [https://power-grid-outage-tracker.vercel.app/StaffLogin.html](https://power-grid-outage-tracker.vercel.app/StaffLogin.html)
+- **Local Docker website (resident login):** [http://localhost:3003/Login.html](http://localhost:3003/Login.html)
 
 **Source code:** [GitHub repository](https://github.com/2408189Kyle/PowerGrid-Outage-Tracker)
 
-To use the public website, a user needs:
+The local website link works only while Docker is running on the same computer. Start it by opening the project folder and double-clicking [`Start-BatangasGrid.bat`](./Start-BatangasGrid.bat).
 
-- A current web browser and an internet connection.
-- The public HTTPS website link. GitHub hosts the source code; it is not itself the running website.
-- A resident account to submit and track reports. Register through the website.
-- An administrator account to use staff functions. Admin accounts must be created by the project administrator; there is no shared/default staff password.
-
-To use the locally hosted version, the browser must be able to reach the computer running the app, and the backend must be able to reach its database. Being connected to Wi-Fi alone does not provide access to the application or its data.
+To use the locally hosted version, the browser must be on the computer running the app, and the backend must be able to reach its database. Being connected to Wi-Fi alone does not provide access to the application or its data.
 
 ## Run Locally (Windows)
 
@@ -64,7 +57,7 @@ Choose one local workflow at a time:
 - **Docker:** Docker Compose starts the website, PostgreSQL/PostGIS, Mosquitto, and MinIO. The Docker website link uses port `3003`.
 - **Node.js/npm:** Docker Compose starts only the supporting services, and `npm run dev` starts the website on port `3002`.
 
-The public Vercel website link above is separate from these local development links.
+Use one base address consistently for resident login, Lite, and staff login: `http://localhost:3003` for Docker or `http://localhost:3002` for npm. Sign in as a resident on that same address before submitting from Lite. Browser sessions and offline queues are separate for each hostname and port, so do not mix `localhost` with `127.0.0.1` or port `3002` with `3003`.
 
 ### Setup and start
 
@@ -215,7 +208,7 @@ This project includes a Vercel entry point (`api/[...path].js`), configuration (
 
    Do not copy values from the local `.env` into production. Never commit production credentials or paste them into issues, chats, or README files.
 
-6. Redeploy after setting or changing environment variables. When the deployment is ready, copy its HTTPS URL into the **Public website** line near the top of this README.
+6. Redeploy after setting or changing environment variables.
 7. Verify `https://<your-vercel-domain>/health` returns `{"ok":true,"database":"up"}`, then open `https://<your-vercel-domain>/Login.html`. Register a resident account. To create an admin account, run the `admin:create` script from a trusted environment with `DATABASE_URL` securely set to the hosted database connection string; the script uses the password passed to it as a command-line argument, so do not run it on a shared computer or expose the command in screenshots or shared logs.
 
 ### Troubleshoot public login or API errors
@@ -232,7 +225,7 @@ The local MQTT heartbeat consumer starts with `npm run dev`; it is not a persist
 
 ## Demo Lite Offline Mode
 
-First open Lite while online so its app files can be cached. Tap **Refresh outage data** and save a text report. Enable Airplane mode and reopen Lite: the saved outage snapshot and queued report should remain available. Restore the connection and tap **Sync queued reports**. Signing in and syncing queued reports require the backend to be reachable.
+First open Lite and sign in while online so its app files and session are available. Tap **Refresh outage data**, then enable Airplane mode and submit a report; it should remain in the on-device queue. Restore the connection while Lite remains open; the queued report should sync automatically. If it remains queued, tap **Sync queued reports** to retry. For normal online use, submitting a report sends it immediately. Signing in and sending reports require the backend to be reachable.
 
 ## Test
 

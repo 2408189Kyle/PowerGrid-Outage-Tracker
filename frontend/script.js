@@ -400,7 +400,7 @@ function showPage(name) {
         $("#pin-return-report").hidden = true;
     }
     if (name === "admin" && !isStaff) {
-        toast("The Admin Board is for PowerGrid staff only", "danger");
+        toast("The Admin Board is for BatangasGrid staff only", "danger");
         return 0;
     }
     const next = $(`#${name}-page`);
@@ -2105,7 +2105,7 @@ function updateSmsLink() {
     if (!link) return;
     const barangay = $("#feedback-barangay").value;
     const location = $("#feedback-location").value.trim();
-    const message = `PowerGrid brownout report - ${barangay}${location ? ` - ${location}` : ""}`;
+    const message = `BatangasGrid outage report - ${barangay}${location ? ` - ${location}` : ""}`;
     link.href = `sms:?&body=${encodeURIComponent(message)}`;
 }
 
@@ -2257,10 +2257,10 @@ function showConnectivity(available, reason = "service") {
                 detail.textContent = "You are offline. Saved information may be out of date.";
             } else if (reason === "connection") {
                 title.textContent = "Connection unavailable";
-                detail.textContent = "Could not connect to PowerGrid. Check your connection and try again.";
+                detail.textContent = "Could not connect to BatangasGrid. Check your connection and try again.";
             } else {
                 title.textContent = "Service unavailable";
-                detail.textContent = "PowerGrid is temporarily unavailable. Saved information may be out of date.";
+                detail.textContent = "BatangasGrid is temporarily unavailable. Saved information may be out of date.";
             }
         }
     }

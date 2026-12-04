@@ -46,7 +46,7 @@ function setMode(next, instant = false) {
     $$(".auth-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.mode === next));
     $("#auth-title").textContent = TEXT[next][0];
     $("#auth-sub").textContent = TEXT[next][1];
-    document.title = `${next === "login" ? "Log in" : "Create account"} · PowerGrid Outage Tracker`;
+    document.title = `${next === "login" ? "Log in" : "Create account"} · BatangasGrid`;
     history.replaceState(null, "", next === "register" ? "#register" : "#login");
 
     const panels = $$(".auth-panel");

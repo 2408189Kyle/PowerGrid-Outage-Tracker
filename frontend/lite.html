@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4f6f8">
     <link rel="manifest" href="lite-manifest.json">
-    <title>PowerGrid Lite · Batangas City</title>
+    <title>BatangasGrid Lite · Batangas City</title>
     <style>
         :root {
             color-scheme: light;
@@ -243,7 +243,7 @@
             <div class="brand">
                 <span class="brand-mark" aria-hidden="true">⚡</span>
                 <div>
-                    <h1>PowerGrid Lite</h1>
+                    <h1>BatangasGrid Lite</h1>
                     <p>Outage updates · Batangas City</p>
                 </div>
             </div>
@@ -252,16 +252,16 @@
                     <span id="connection-label">Using saved data</span>
                     <small id="connection-detail"></small>
                 </div>
-                <a class="account-link" id="login-link" href="Login.html">Sign in to sync reports</a>
+                <a class="account-link" id="login-link" href="Login.html">Sign in to submit reports</a>
                 <span class="account-name" id="signed-in-user" hidden></span>
             </div>
         </header>
 
         <p class="offline-note" id="offline-note" role="status" hidden>
-            No live connection is being used automatically. Refresh outages when you choose, and manually sync queued reports when you have a connection.
+            Refresh outage data when you choose. Online reports are sent immediately; queued reports sync when Lite is open and reconnects. You can also tap Sync to retry.
         </p>
 
-        <nav class="nav" role="tablist" aria-label="PowerGrid Lite sections">
+        <nav class="nav" role="tablist" aria-label="BatangasGrid Lite sections">
             <button type="button" role="tab" id="tab-outages" aria-controls="page-outages" aria-selected="true">Outages</button>
             <button type="button" role="tab" id="tab-report" aria-controls="page-report" aria-selected="false">Report</button>
             <button type="button" role="tab" id="tab-queue" aria-controls="page-queue" aria-selected="false">Queue <span id="queue-count"></span></button>
@@ -385,11 +385,11 @@
                         </div>
                     </div>
                     <div class="form-actions">
-                        <button class="primary-button" type="submit">Save report on this device</button>
+                        <button class="primary-button" type="submit">Submit outage report</button>
                         <button class="secondary-button" type="reset">Clear form</button>
                     </div>
                     <p class="form-message" id="form-message" role="status" aria-live="polite">
-                        Reports remain on this device until you sign in and manually sync them.
+                        Sign in on this same address first. Online reports are sent immediately; offline reports are saved here until synced.
                     </p>
                 </form>
             </section>
@@ -402,7 +402,7 @@
             </div>
             <section class="panel">
                 <h3>Waiting to send</h3>
-                <p class="panel-intro">Nothing is sent in the background. Review the queue and tap Sync when you’re ready.</p>
+                <p class="panel-intro">Reports submitted online are sent immediately. Offline reports sync when Lite is open and connected; tap Sync to retry manually.</p>
                 <div class="panel-actions">
                     <button class="primary-button" id="sync-reports" type="button">Sync queued reports</button>
                     <span class="form-message" id="queue-message" role="status" aria-live="polite"></span>
@@ -413,7 +413,7 @@
         </section>
 
         <footer class="footer">
-            Open Lite once while connected to cache the app. Outage data and unsynced reports are stored only on this device until refreshed or manually synced.
+            Open Lite once while connected to cache the app. Outage data and unsynced reports are stored only on this device until refreshed or synced.
         </footer>
     </main>
     <script src="Auth.js" defer></script>

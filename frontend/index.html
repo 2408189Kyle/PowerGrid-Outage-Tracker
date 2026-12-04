@@ -8,7 +8,7 @@
     <!-- Must run first: sends visitors who are not logged in to Login.html -->
     <script src="Auth.js"></script> 
     <script>Auth.guard();</script>
-    <title>PowerGrid Outage Tracker · Batangas City</title>
+    <title>BatangasGrid · Batangas City</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -18,12 +18,12 @@
     <div class="offline-banner" id="offline-banner" role="status" hidden>
         <span id="offline-banner-title">Connection unavailable</span>
         <small id="offline-banner-detail">Saved information may be out of date. Open Lite for the offline view.</small>
-        <a href="lite.html">Open PowerGrid Lite</a>
+        <a href="lite.html">Open BatangasGrid Lite</a>
     </div>
     <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <aside class="sidebar">
-        <div class="brand" aria-label="PowerGrid">⚡</div>
+        <div class="brand" aria-label="BatangasGrid">⚡</div>
 
         <nav class="nav">
             <button class="nav-item active" type="button" data-page="map" aria-label="Live Map" title="Live Map (press 1)">
@@ -59,7 +59,7 @@
         <section class="page view-active" id="map-page">
             <header class="topbar">
                 <div>
-                    <p class="eyebrow">POWERGRID OUTAGE TRACKER · BATANGAS CITY</p>
+                    <p class="eyebrow">BATANGASGRID · BATANGAS CITY</p>
                     <h1>Live Outage Map</h1>
                 </div>
                 <div class="live-status"><span></span> LIVE</div>
@@ -176,7 +176,7 @@
         <section class="page" id="report-page">
             <header class="topbar">
                 <div>
-                    <p class="eyebrow">POWERGRID OUTAGE TRACKER · BATANGAS CITY</p>
+                    <p class="eyebrow">BATANGASGRID · BATANGAS CITY</p>
                     <h1>Report a Power Outage</h1>
                 </div>
                 <div class="live-status"><span></span> LIVE</div>
@@ -289,7 +289,7 @@
                         <textarea id="feedback-comment" rows="3" placeholder="Describe the brownout or share an update..." required></textarea>
                     </div>
                     <button class="primary-button" type="submit">Post feedback</button>
-                    <a class="ghost-button sms-feedback" id="sms-feedback" href="sms:?&body=PowerGrid brownout report">Send report by SMS</a>
+                    <a class="ghost-button sms-feedback" id="sms-feedback" href="sms:?&body=BatangasGrid outage report">Send report by SMS</a>
                 </form>
                 <div class="feedback-list-heading">
                     <h3>Recent whereabouts reports</h3>
@@ -303,7 +303,7 @@
         <section class="page" id="admin-page">
             <header class="topbar">
                 <div>
-                    <p class="eyebrow">POWERGRID OUTAGE TRACKER · BATANGAS CITY</p>
+                    <p class="eyebrow">BATANGASGRID · BATANGAS CITY</p>
                     <h1>Admin Board</h1>
                 </div>
                 <div class="live-status"><span></span> LIVE</div>

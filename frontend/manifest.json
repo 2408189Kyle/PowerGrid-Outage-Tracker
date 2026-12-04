@@ -1,6 +1,6 @@
 {
-  "name": "PowerGrid Outage Tracker",
-  "short_name": "PowerGrid",
+  "name": "BatangasGrid",
+  "short_name": "BatangasGrid",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#05030b",
