@@ -86,7 +86,14 @@ The public Vercel website link above is separate from these local development li
 
 ### Option A: Run the whole system with Docker
 
-Docker Desktop runs the website as well as the database and supporting services. From the project folder, run:
+After the one-time `.env` setup above, you can start the full system without typing Docker commands:
+
+1. In File Explorer, open the cloned project folder and double-click [`Start-BatangasGrid.bat`](./Start-BatangasGrid.bat).
+2. The launcher starts Docker Desktop if it is installed in its standard location, starts the app and supporting services, waits for `/health` to pass, then opens the login page.
+
+The direct localhost link below works only while the app is running. Clicking a localhost link in a browser or GitHub README cannot start a stopped server.
+
+You can also start the same services manually from PowerShell in the project folder:
 
 ```powershell
 docker compose up -d --build
